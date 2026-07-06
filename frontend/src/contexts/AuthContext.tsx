@@ -59,14 +59,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     const pathname = location.pathname;
-    const shouldCheckSession = pathname.startsWith('/admin') || pathname === '/login';
+    const shouldCheckSession = pathname === '/' || pathname.startsWith('/admin') || pathname === '/login';
     if (!shouldCheckSession) {
       setAuthLoading(false);
       return () => {
         cancelled = true;
       };
     }
-    if (!user) setAuthLoading(true);
+    setAuthLoading(true);
 
     fetch(`${API_BASE}/me`, {
       credentials: 'same-origin',

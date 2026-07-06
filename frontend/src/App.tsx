@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { Navigate, Routes, Route, useParams } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { AuthProvider } from './contexts/AuthContext';
+import { useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { DisplayThemeProvider } from './contexts/DisplayThemeContext';
 import { LiveDataProvider } from './contexts/LiveDataContext';
@@ -76,7 +77,10 @@ function LiveDataRoute({
 }
 
 function PublicIndexRoute() {
-  return <Index />;
+  const { isAuthenticated, authLoading } = useAuth();
+  if (authLoading) return <Loading fullScreen />;
+  if (!isAuthenticated) return <NotFound />;
+  return <LiveDataRoute><Index /></LiveDataRoute>;
 }
 
 function LegacySettingsNotificationRedirect() {
@@ -124,7 +128,7 @@ export default function App() {
             <Suspense fallback={<Loading fullScreen />}>
               <Routes>
                 <Route path="/" element={<Layout />}>
-                  <Route index element={<LiveDataRoute><PublicIndexRoute /></LiveDataRoute>} />
+                  <Route index element={<PublicIndexRoute />} />
                   <Route path="instance/:uuid" element={<LiveDataRoute><Instance /></LiveDataRoute>} />
                 </Route>
 
